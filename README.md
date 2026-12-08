@@ -1,6 +1,6 @@
 # BestPost Publishing Skill
 
-The `SKILL.md` file teaches AI clients how to use BestPost MCP for monitored account/post queries, public media upload, and authorized publishing on Facebook, Instagram, YouTube, and TikTok.
+The `SKILL.md` file teaches AI clients how to use BestPost MCP for monitored account/post queries, account authorization link generation, public media upload, and authorized publishing on Facebook, Instagram, YouTube, and TikTok.
 
 ## Install and update
 

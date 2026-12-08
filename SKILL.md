@@ -1,6 +1,6 @@
 ---
 name: bestpost-publishing
-description: Use BestPost MCP to query monitored accounts and posts, publish authorized content, and verify publication results.
+description: Use BestPost MCP to query monitored accounts and posts, generate account authorization links, publish authorized content, and verify publication results.
 ---
 
 # BestPost MCP
@@ -20,12 +20,21 @@ Use this Skill when the user asks to query monitored BestPost account/post data,
 - The MCP token fixes the project scope. Do not ask for or send `projectId`; never try to query another project.
 - These tools return read-only monitoring data and omit platform credentials and private contact details.
 
+## Authorizing accounts
+
+When no authorized account exists for a platform (or the user asks to add a new one), call `create_authorization_link` with the target `platform` (`facebook`, `instagram`, `youtube`, or `tiktok`). Optional `mediaTags` and `archTags` (comma-separated IDs) pre-bind tags to accounts authorized through the link.
+
+- Give the user the returned `shortLink` and, when the client supports images, show the QR code image content block directly. The account owner opens the link or scans the QR code, completes the platform OAuth flow, and their accounts then appear in `list_publish_accounts`.
+- The link carries the token-bound project context; never try to bind a different project.
+- Repeated calls with the same platform and tags return the same short link — no need to regenerate unless tags change.
+- Authorization completion is asynchronous and user-driven: after sharing the link, do not assume the account exists. Verify by calling `list_publish_accounts` before publishing.
+
 ## Required workflow
 
 1. Call `list_publish_accounts` before preparing a request. Match accounts by both platform and account identity; use only the returned `accountIds`. Do not substitute account IDs from `list_monitor_accounts`. If the intended account is unclear, ask which one to use.
 2. Confirm the content, target accounts, and any platform-specific options that are missing. Do not silently substitute an account or platform.
 3. Call `preview_publish` with the exact intended payload. Explain any validation errors or warnings and resolve them before submitting.
-4. Submit only when the user explicitly asked you to publish the content. Call `submit_publish` with the previewed payload and a stable `requestKey` containing 8–100 letters, digits, underscores, or hyphens.
+4. Submit only when the user explicitly asked you to publish the content. Call `submit_publish` with the previewed payload and a stable `requestKey` containing 8–100 letters, digits, underscores, or hyphens. When publishing the same content to multiple platforms in one go, use the SAME `requestKey` for every platform's submit call: keys are deduplicated per platform, so sharing is safe, and the key becomes the shared batch ID that groups them as one batch in the publish queue. Different keys per platform split the batch into separate queue rows.
 5. Treat a successful submission response as queued, not published. Save its returned job IDs and call `get_publish_status` to verify the final result. Report the status returned by BestPost; never claim success while a job is queued, processing, or unverified.
 6. If a submit call times out or its result is unclear, query status before retrying. Reuse the same `requestKey` for a retry of the same logical request to avoid duplicate publications.
 
