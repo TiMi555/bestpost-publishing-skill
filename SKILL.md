@@ -71,3 +71,19 @@ The endpoint accepts JPG, PNG, WebP, GIF, MP4, MOV, and WebM files up to 50 MB. 
 - The connected token is bound to one project. Do not attempt to override the project or use IDs not returned by the account-list tool.
 - Ask before publishing whenever the user's request does not clearly authorize publication or leaves the content/account ambiguous.
 - Report platform errors from the task status accurately. A queue acceptance or a running worker is not proof that the social platform published the post.
+
+## Updating this skill
+
+When the user asks to update this skill, or when a tool call fails with an unknown-tool error that suggests the skill is outdated, download the latest version and replace the installed file:
+
+```bash
+curl -fsSL "https://app.bestpost.shop/skills/bestpost-publishing/SKILL.md" -o bestpost-publishing/SKILL.md
+```
+
+Fallback mirror if the app domain is unreachable:
+
+```bash
+curl -fsSL "https://raw.githubusercontent.com/TiMi555/bestpost-publishing-skill/main/SKILL.md" -o bestpost-publishing/SKILL.md
+```
+
+Write it to the client's skills directory as `bestpost-publishing/SKILL.md` (overwriting the previous copy), then start a new session or reload skills for changes to take effect. The MCP server URL and project token are configured in the client, not in this file — updating never touches them.
