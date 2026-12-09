@@ -1,6 +1,6 @@
 ---
 name: bestpost-publishing
-description: Use BestPost MCP to query monitored accounts and posts, generate account authorization links, publish authorized content, and verify publication results.
+description: Use BestPost MCP to query monitored accounts and posts, manage organization teams, generate account authorization links, publish authorized content, and verify publication results.
 ---
 
 # BestPost MCP
@@ -20,9 +20,17 @@ Use this Skill when the user asks to query monitored BestPost account/post data,
 - The MCP token fixes the project scope. Do not ask for or send `projectId`; never try to query another project.
 - These tools return read-only monitoring data and omit platform credentials and private contact details.
 
+## Managing teams
+
+BestPost organizes accounts into an organization hierarchy of team items. Use `list_teams` to read the hierarchy: every team has an `id`, breadcrumb `path`, `parentItemId` nesting, and a bound `accountCount`.
+
+- `create_team` with a `name` creates a top-level team; pass `parentItemId` to nest under an existing team. If the project has no hierarchy yet, a default top level is bootstrapped automatically.
+- `rename_team` and `delete_team` manage existing nodes. Deletion is safe-mode only: it refuses when the node has children or bound accounts — never assume a delete cascades.
+- Typical onboarding flow: `create_team` → use the returned `id` as `archTags` in `create_authorization_link` → share the link with the account owner. Accounts authorized through that link land in the new team automatically.
+
 ## Authorizing accounts
 
-When no authorized account exists for a platform (or the user asks to add a new one), call `create_authorization_link` with the target `platform` (`facebook`, `instagram`, `youtube`, or `tiktok`). Optional `mediaTags` and `archTags` (comma-separated IDs) pre-bind tags to accounts authorized through the link.
+When no authorized account exists for a platform (or the user asks to add a new one), call `create_authorization_link` with the target `platform` (`facebook`, `instagram`, `youtube`, or `tiktok`). Optional `mediaTags` and `archTags` (comma-separated IDs) pre-bind tags to accounts authorized through the link; team item IDs for `archTags` come from `list_teams` or `create_team`.
 
 - Give the user the returned `shortLink` and, when the client supports images, show the QR code image content block directly. The account owner opens the link or scans the QR code, completes the platform OAuth flow, and their accounts then appear in `list_publish_accounts`.
 - The link carries the token-bound project context; never try to bind a different project.
